@@ -66,6 +66,12 @@ const loadingSteps = [
   { title: 'Build your brief', detail: 'Turning signals into insight', icon: BrainCircuit },
 ]
 
+const generationSteps = [
+  { title: 'Use the repository readout', detail: 'Loading the verified project context', icon: BookOpen },
+  { title: 'Compose the blueprint', detail: 'Turning architecture into build instructions', icon: Network },
+  { title: 'Format the deliverable', detail: 'Preparing a copy-ready prompt', icon: WandSparkles },
+]
+
 function formatStars(value: number) {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`
@@ -330,18 +336,36 @@ function HowItWorks() {
 
 function LoadingView({ action }: { action?: Action }) {
   const [activeStep, setActiveStep] = useState(0)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const steps = action ? generationSteps : loadingSteps
   useEffect(() => {
     const timer = window.setInterval(() => setActiveStep((step) => Math.min(step + 1, 2)), 1500)
-    return () => window.clearInterval(timer)
+    const clock = window.setInterval(() => setElapsedSeconds((seconds) => seconds + 1), 1000)
+    return () => {
+      window.clearInterval(timer)
+      window.clearInterval(clock)
+    }
   }, [])
+  const progress = activeStep === 0 ? 18 : activeStep === 1 ? 52 : 82
+  const currentStatus = steps[activeStep]?.detail ?? 'Finishing the response'
   return (
     <main className="mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-3xl flex-col items-center px-5 pb-24 pt-20 sm:px-8 sm:pt-28">
       <div className="loading-beacon"><BrainCircuit size={28} className="text-cyan-200" /></div>
       <p className="eyebrow mt-8">{action ? 'Generating your deliverable' : 'Reading the codebase'}</p>
       <h1 className="mt-4 text-center text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">Finding the signal in the noise.</h1>
-      <p className="mt-4 text-center text-sm leading-6 text-slate-500">This usually takes a few seconds. We&apos;re connecting the structure, stack, and story of the repository.</p>
+      <p className="mt-4 text-center text-sm leading-6 text-slate-500">We&apos;re connecting the structure, stack, and story of the repository. Large codebases can take a little longer.</p>
+      <div className="mt-9 w-full max-w-xl rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-4">
+        <div className="flex items-center justify-between gap-4 text-xs">
+          <span className="min-w-0 truncate font-medium text-slate-300">{currentStatus}</span>
+          <span className="shrink-0 font-mono text-slate-500">Step {Math.min(activeStep + 1, 3)} of 3 · {elapsedSeconds}s</span>
+        </div>
+        <div className="progress-track mt-3" role="progressbar" aria-label="Analysis progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+          <div className="progress-fill" style={{ width: `${progress}%` }} />
+        </div>
+        <p className="mt-2 text-[11px] text-slate-600">The final percentage completes when the server returns the AI response.</p>
+      </div>
       <div className="mt-12 w-full max-w-xl space-y-3">
-        {loadingSteps.map(({ title, detail, icon: Icon }, index) => {
+        {steps.map(({ title, detail, icon: Icon }, index) => {
           const complete = index < activeStep
           const active = index === activeStep
           return (
