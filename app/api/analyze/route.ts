@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { fetchRepoContext, parseRepoInput } from '@/lib/github'
+import { fetchRepoContext, parseRepoInput, toPublicRepoContext } from '@/lib/github'
 import { buildSummaryPrompt } from '@/lib/prompts'
 import { queryLLM } from '@/lib/llm'
 
@@ -11,9 +11,10 @@ export async function POST(req: NextRequest) {
     const parsed = parseRepoInput(repo)
     if (!parsed) return NextResponse.json({ error: 'Invalid repo format. Use owner/repo or a GitHub URL.' }, { status: 400 })
 
-    const context = await fetchRepoContext(parsed.owner, parsed.repo)
-    const prompt = buildSummaryPrompt(context)
+    const analysisContext = await fetchRepoContext(parsed.owner, parsed.repo)
+    const prompt = buildSummaryPrompt(analysisContext)
     const result = await queryLLM(prompt)
+    const context = toPublicRepoContext(analysisContext)
 
     return NextResponse.json({ context, summary: result })
   } catch (err) {
