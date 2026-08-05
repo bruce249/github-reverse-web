@@ -11,7 +11,7 @@ function pickProvider(): { provider: string; apiKey: string; model: string } | n
   if (process.env.ANTHROPIC_API_KEY)
     return { provider: 'anthropic', apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-4-20250514' }
   if (process.env.OPENAI_API_KEY)
-    return { provider: 'openai', apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL ?? 'gpt-5-nano' }
+    return { provider: 'openai', apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL ?? 'gpt-4.1-nano' }
   if (process.env.GOOGLE_API_KEY)
     return { provider: 'google', apiKey: process.env.GOOGLE_API_KEY, model: process.env.GOOGLE_MODEL ?? 'gemini-2.0-flash' }
   if (process.env.GROK_API_KEY)
@@ -87,7 +87,7 @@ export async function queryLLM(req: LLMRequest): Promise<LLMResponse> {
       ],
     }
 
-    if (p.provider === 'openai' && p.model.startsWith('gpt-5')) {
+    if (p.provider === 'openai' && (p.model.startsWith('gpt-5') || p.model.startsWith('gpt-4.1'))) {
       requestBody.max_completion_tokens = 16384
     } else {
       requestBody.max_tokens = 16384
